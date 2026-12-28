@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/* Self-hosted, Latin-only fonts (preloaded in index.html) */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ------------------------------------------------------------------ */
+/* Design tokens: one neutral scale + one accent                       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Georgia Fallback", Georgia, ui-serif, serif;
+
+  --color-paper: #faf9f6;
+  --color-sand: #f1efe9;
+  --color-ink: #1a1a1a;
+  --color-muted: #5f5d58;
+  --color-line: #e4e1d9;
+  --color-accent: #f26b4a;      /* fills, dots, glows            */
+  --color-accent-ink: #b84a35;  /* accent used for text on light */
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Metric-matched fallbacks keep text from shifting when fonts swap in (CLS) */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Georgia Fallback";
+  src: local("Georgia");
+  size-adjust: 94%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-width: 320px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-accent);
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reusable components (keeps JSX markup light)                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold
+      transition-[background-color,color,border-color,transform,box-shadow] duration-300 ease-out;
+  }
+  .btn-dark {
+    @apply bg-ink text-paper hover:-translate-y-0.5 hover:bg-accent hover:text-ink hover:shadow-lg hover:shadow-accent/30;
+  }
+  .btn-accent {
+    @apply bg-accent text-ink hover:-translate-y-0.5 hover:bg-paper hover:shadow-lg hover:shadow-accent/30;
+  }
+  .btn-ghost {
+    @apply border border-ink/15 text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-white;
+  }
+  .btn-ghost-light {
+    @apply border border-white/20 text-paper hover:-translate-y-0.5 hover:border-accent hover:text-accent;
+  }
+  .eyebrow {
+    @apply flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-2 w-2 rounded-full bg-accent;
+  }
+  .display {
+    @apply font-semibold tracking-[-0.04em] leading-[1.05];
+  }
+  .accent-serif {
+    @apply font-serif font-normal italic tracking-normal text-accent-ink;
+  }
+  .on-dark .accent-serif {
+    @apply text-accent;
+  }
+  .chip {
+    @apply rounded-full border border-ink/10 bg-paper px-3 py-1.5 text-xs font-medium text-muted;
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-white transition-[transform,box-shadow,border-color] duration-500 ease-out-expo;
+  }
+  .card-hover {
+    @apply hover:-translate-y-1 hover:border-accent/50 hover:shadow-2xl hover:shadow-ink/[0.06];
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: scroll reveal + hero intro (transform/opacity only = 60fps) */
+/* ------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s var(--ease-out-expo) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .rise,
+  .float {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Skill meter segments fill in one after another when revealed */
+.meter-on {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out-expo) calc(var(--i) * 120ms + 200ms);
+}
+.is-visible .meter-on {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter-on {
+    transform: none;
+    transition: none;
+  }
+}
